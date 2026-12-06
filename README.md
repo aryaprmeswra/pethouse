@@ -34,13 +34,12 @@ pethouse_updated/
 │   │   ├── services/           # API client per domain
 │   │   ├── context/            # Auth, Cart, Notification, Toast
 │   │   └── assets/             # Gambar
+│   ├── server.js               # Static server produksi (SPA fallback)
 │   ├── .env.example
-│   ├── vercel.json             # Konfigurasi deploy Vercel
 │   └── package.json
 ├── PetHouse_DB_v2.sql          # Schema + seed awal
 ├── pethouse_local_dump.sql     # Dump lengkap (untuk import ke DB online)
-├── render.yaml                 # Konfigurasi deploy Render
-├── DEPLOYMENT.md               # 📘 Panduan deploy step-by-step
+├── DEPLOYMENT.md               # 📘 Panduan deploy step-by-step (Zeabur)
 └── .gitignore
 ```
 
@@ -97,6 +96,16 @@ npm run dev
 
 Frontend jalan di **http://localhost:5173**
 
+### 4. Mode Produksi (opsional, untuk tes sebelum deploy)
+
+```powershell
+cd pethouse
+npm run build
+npm run start
+```
+
+Frontend produksi jalan di **http://localhost:8080** (memakai `pethouse/server.js`).
+
 ---
 
 ## 🔑 Akun Demo
@@ -115,12 +124,12 @@ Frontend jalan di **http://localhost:5173**
 
 Ikuti panduan lengkap: **[DEPLOYMENT.md](./DEPLOYMENT.md)**
 
-Target arsitektur:
-- **Frontend** → Vercel
-- **Backend** → Render
-- **Database** → TiDB Cloud (MySQL-compatible)
+Target arsitektur (**Zeabur** — satu dashboard untuk semuanya):
+- **Frontend** → Zeabur (static, `pethouse/`)
+- **Backend** → Zeabur (Node.js, `backend/`)
+- **Database** → MySQL 8 di Zeabur
 
-Semua gratis, tanpa kartu kredit.
+Gratis, **tanpa kartu kredit**.
 
 ---
 
