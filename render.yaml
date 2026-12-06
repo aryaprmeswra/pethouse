@@ -1,0 +1,39 @@
+# =====================================================================
+# render.yaml — Konfigurasi deploy backend ke Render.com
+# =====================================================================
+# Render akan membaca file ini otomatis saat kamu membuat "Blueprint".
+# Semua nilai rahasia (password DB, JWT) DIISI MANUAL di dashboard Render,
+# tidak ditulis di sini.
+# =====================================================================
+
+services:
+  - type: web
+    name: pethouse-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: FRONTEND_ORIGIN
+        sync: false
