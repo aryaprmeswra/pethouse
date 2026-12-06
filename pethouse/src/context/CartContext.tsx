@@ -8,9 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { VOUCHERS } from "@/data/checkout";
-import { CATALOG_PRODUCTS } from "@/data/products";
 import type { CartItem, CartItemInput, Voucher } from "@/types";
-import { catalogProductToCartItem } from "@/utils/cart";
 import {
   addCartItem,
   countCartItems,
@@ -21,18 +19,6 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import * as cartService from "@/services/cartService";
 import { IMAGES } from "@/constants/images";
-
-const SEED_PRODUCT_IDS: readonly string[] = [
-  "royal-canin-renal-feline",
-  "whiskas-pouch-salmon",
-  "virbac-nutri-plus-gel",
-];
-
-function createInitialItems(): CartItem[] {
-  return CATALOG_PRODUCTS.filter((product) => SEED_PRODUCT_IDS.includes(product.id)).map(
-    (product) => ({ ...catalogProductToCartItem(product), quantity: 1 }),
-  );
-}
 
 // Map product slug to image from IMAGES constant
 const PRODUCT_IMAGE_MAP: Record<string, typeof IMAGES[keyof typeof IMAGES]> = {
@@ -84,11 +70,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
-  const [items, setItems] = useState<readonly CartItem[]>(createInitialItems);
+  // Keranjang selalu mulai kosong. Sebelumnya ada data seed 3 produk demo yang
+  // membuat badge keranjang menampilkan "3" bahkan untuk pengunjung yang belum
+  // login dan belum menambahkan apa pun.
+  const [items, setItems] = useState<readonly CartItem[]>([]);
   const [voucher, setVoucher] = useState<Voucher | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Sync cart from backend when user logs in; reset to seed data on logout
+  // Sync cart from backend when user logs in; kosongkan saat logout
   useEffect(() => {
     if (isAuthenticated) {
       setIsLoading(true);
@@ -102,7 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })
         .finally(() => setIsLoading(false));
     } else {
-      setItems(createInitialItems());
+      setItems([]);
       setVoucher(null);
     }
   }, [isAuthenticated]);
