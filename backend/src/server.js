@@ -87,11 +87,37 @@ async function sweepOverdueDeposits() {
     console.error("Sweep overdue error:", err.message);
   }
 }
-setInterval(sweepOverdueDeposits, 60 * 1000);
+
+/**
+ * Deteksi lingkungan serverless (Vercel).
+ * Di serverless tidak ada proses yang hidup terus, jadi setInterval tidak berguna
+ * dan justru bisa menahan function tetap berjalan. Job sweep hanya dijalankan
+ * saat server berjalan sebagai proses biasa (lokal / VPS).
+ */
+const IS_SERVERLESS =
+  Boolean(process.env.VERCEL) ||
+  String(process.env.SERVERLESS || "").toLowerCase() === "true";
+
+if (!IS_SERVERLESS) {
+  setInterval(sweepOverdueDeposits, 60 * 1000);
+}
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`PetHouse Backend API berjalan di port ${PORT}`);
-});
+/**
+ * Di serverless (Vercel), aplikasi tidak boleh memanggil app.listen().
+ * Vercel mendeteksi file ini lewat `export default app` dan menjalankannya
+ * sebagai Vercel Function.
+ */
+export default app;
+
+/**
+ * Hanya buka port saat dijalankan sebagai server biasa (lokal / VPS).
+ * Di serverless, listener tidak dibuat sama sekali.
+ */
+if (!IS_SERVERLESS) {
+  const PORT = process.env.PORT || 4000;
+  app.listen(PORT, () => {
+    console.log(`PetHouse Backend API berjalan di port ${PORT}`);
+  });
+}

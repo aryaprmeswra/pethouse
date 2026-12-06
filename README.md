@@ -24,8 +24,9 @@ pethouse_updated/
 │   │   ├── middleware/         # Auth, error handler
 │   │   ├── routes/             # 11 modul route (auth, pets, orders, dll)
 │   │   ├── utils/              # Helper (generateId)
-│   │   └── server.js           # Entry point
+│   │   └── server.js           # Entry point (default export untuk Vercel)
 │   ├── .env.example            # Template environment
+│   ├── vercel.json             # Konfigurasi deploy Vercel (backend)
 │   └── package.json
 ├── pethouse/                   # React frontend
 │   ├── src/
@@ -36,10 +37,11 @@ pethouse_updated/
 │   │   └── assets/             # Gambar
 │   ├── server.js               # Static server produksi (SPA fallback)
 │   ├── .env.example
+│   ├── vercel.json             # Konfigurasi deploy Vercel (frontend)
 │   └── package.json
 ├── PetHouse_DB_v2.sql          # Schema + seed awal
 ├── pethouse_local_dump.sql     # Dump lengkap (untuk import ke DB online)
-├── DEPLOYMENT.md               # 📘 Panduan deploy step-by-step (Zeabur)
+├── DEPLOYMENT.md               # 📘 Panduan deploy step-by-step (Vercel)
 └── .gitignore
 ```
 
@@ -124,12 +126,12 @@ Frontend produksi jalan di **http://localhost:8080** (memakai `pethouse/server.j
 
 Ikuti panduan lengkap: **[DEPLOYMENT.md](./DEPLOYMENT.md)**
 
-Target arsitektur (**Zeabur** — satu dashboard untuk semuanya):
-- **Frontend** → Zeabur (static, `pethouse/`)
-- **Backend** → Zeabur (Node.js, `backend/`)
-- **Database** → MySQL 8 di Zeabur
+Target arsitektur:
+- **Frontend** → Vercel (`pethouse/`)
+- **Backend** → Vercel, Express native (`backend/`)
+- **Database** → TiDB Cloud (MySQL-compatible)
 
-Gratis, **tanpa kartu kredit**.
+Gratis, **tanpa kartu kredit**, dan backend **tidak pernah tidur**.
 
 ---
 

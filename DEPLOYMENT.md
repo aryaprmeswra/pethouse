@@ -1,11 +1,14 @@
-# 🚀 Panduan Deploy PetHouse ke Zeabur (Untuk Pemula)
+# 🚀 Panduan Deploy PetHouse ke Vercel (Untuk Pemula)
 
-Panduan lengkap dari nol. Semua di **satu dashboard**: backend, database MySQL, dan frontend.
+Panduan lengkap dari nol. **Frontend + backend keduanya di Vercel**, database MySQL di TiDB Cloud.
 
-**Kenapa Zeabur?**
-- ✅ **Tidak butuh kartu kredit** — daftar pakai akun GitHub langsung jalan
-- ✅ Backend + MySQL + Frontend dalam satu tempat (tidak perlu TiDB Cloud lagi)
-- ✅ Otomatis deploy ulang setiap kali kamu `git push`
+**Kenapa Vercel?**
+- ✅ **Tidak butuh kartu kredit** — daftar pakai GitHub langsung jalan
+- ✅ **Tidak pernah tidur** — tidak ada cold start 30–50 detik saat dinilai
+- ✅ Otomatis deploy ulang setiap `git push`
+- ✅ Express didukung resmi (zero configuration)
+
+> **Zeabur sudah tutup** (shutdown total 31 Des 2026) dan **InfinityFree tidak mendukung Node.js** (hanya PHP), jadi keduanya tidak dipakai.
 
 **Arsitektur akhir:**
 
@@ -13,18 +16,13 @@ Panduan lengkap dari nol. Semua di **satu dashboard**: backend, database MySQL, 
 Teman kamu buka browser
         │
         ▼
-┌────────────────────────────── ZEABUR PROJECT ──────────────────────────────┐
-│                                                                            │
-│  ┌────────────────────┐    ┌────────────────────┐    ┌──────────────────┐  │
-│  │ FRONTEND (Vite)    │───▶│ BACKEND (Express)  │───▶│  MySQL 8         │  │
-│  │ pethouse.zeabur.app│API │ pethouse-api.       │SQL │  (internal)      │  │
-│  │                    │    │ zeabur.app          │    │                  │  │
-│  └────────────────────┘    └────────────────────┘    └──────────────────┘  │
-│                                                                            │
-└────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────┐        ┌──────────────────────┐        ┌────────────────┐
+│ VERCEL               │        │ VERCEL               │        │ TIDB CLOUD     │
+│ Frontend (Vite)      │───────▶│ Backend (Express)    │───────▶│ MySQL          │
+│ pethouse.vercel.app  │  API   │ pethouse-api.        │  SQL   │ (gratis)       │
+│                      │        │ vercel.app           │        │                │
+└──────────────────────┘        └──────────────────────┘        └────────────────┘
 ```
-
-> **Catatan penting soal "tidur":** Zeabur free plan mematikan service yang menganggur, lalu membangunkan saat ada request (butuh beberapa detik pertama kali). Di **Langkah 6** kita pasang UptimeRobot gratis supaya backend selalu siap saat demo.
 
 ---
 
@@ -32,20 +30,19 @@ Teman kamu buka browser
 
 | # | Langkah | Estimasi |
 |---|---------|----------|
-| 1 | Upload project ke GitHub | 15 menit |
-| 2 | Daftar Zeabur + buat project | 5 menit |
-| 3 | Tambah MySQL & import data | 20 menit |
-| 4 | Deploy backend | 15 menit |
-| 5 | Deploy frontend | 10 menit |
-| 6 | Sambungkan CORS + anti-tidur + tes | 15 menit |
+| 1 | Upload project ke GitHub | 10 menit |
+| 2 | Pastikan database TiDB sudah terisi | 10 menit |
+| 3 | Deploy backend ke Vercel | 15 menit |
+| 4 | Deploy frontend ke Vercel | 10 menit |
+| 5 | Update CORS + tes | 10 menit |
 
-Total: **± 80 menit**.
+Total: **± 55 menit**.
 
 ---
 
 # LANGKAH 1 — Upload Project ke GitHub
 
-> Sudah pernah coba? Kalau repo GitHub kamu **sudah ada isinya**, langsung lompat ke **Langkah 2**.
+> Kalau repo GitHub kamu **sudah ada isinya**, cukup `git push` perubahan terbaru lalu lompat ke **Langkah 2**.
 
 ### 1.1 Pastikan Git terpasang
 
@@ -63,23 +60,21 @@ git config --global user.email "email@kamu.com"
 git config --global core.autocrlf true
 ```
 
-> Baris terakhir menghilangkan warning `LF will be replaced by CRLF`.
-
 ### 1.3 Buat repository kosong di GitHub
 
 1. Buka **https://github.com/new**
 2. **Repository name**: `pethouse`
 3. Pilih **Private** (boleh Public juga)
-4. **JANGAN** centang "Add a README file" / ".gitignore" / "license" — biarkan kosong
+4. **JANGAN** centang "Add a README file" / ".gitignore" / "license"
 5. Klik **Create repository**
-6. Catat URL-nya: `https://github.com/USERNAME-KAMU/pethouse.git`
+6. Catat URL: `https://github.com/USERNAME-KAMU/pethouse.git`
 
 ### 1.4 Push project
 
 ```powershell
 cd "C:\Users\aryap\Downloads\pethouse_updated\pethouse_updated"
 git add .
-git commit -m "Initial commit: PetHouse full stack"
+git commit -m "PetHouse full stack + config Vercel"
 git branch -M main
 git remote add origin https://github.com/USERNAME-KAMU/pethouse.git
 git push -u origin main
@@ -92,191 +87,114 @@ git push -u origin main
 
 Refresh halaman GitHub — folder `backend` dan `pethouse` harus muncul.
 
-> **File `.env` TIDAK akan terlihat di GitHub. Itu memang benar** — `.gitignore` mencegah password bocor. Yang ter-upload hanya `.env.example` (contoh tanpa password asli).
+> **File `.env` TIDAK akan terlihat di GitHub.** Itu memang benar — `.gitignore` mencegah password bocor.
 
 ---
 
-# LANGKAH 2 — Daftar Zeabur & Buat Project
+# LANGKAH 2 — Pastikan Database TiDB Sudah Terisi
 
-### 2.1 Daftar
+Kamu sudah punya cluster TiDB Cloud dari percobaan sebelumnya. Kita pakai lagi.
 
-1. Buka **https://zeabur.com**
-2. Klik **Sign in / Get Started**
-3. Pilih **Continue with GitHub** → klik **Authorize**
-4. Kalau diminta verifikasi (kadang muncul untuk akun baru), ikuti instruksinya — biasanya cukup verifikasi email atau ikuti panduan "Community Verification"
+### 2.1 Ambil kredensial
 
-> Zeabur free plan **tidak meminta kartu kredit**. Kalau ada halaman yang meminta, **jangan diisi** — cukup tutup / kembali, kamu tidak perlu upgrade apa pun untuk tugas ini.
+1. Buka **https://tidbcloud.com** → masuk → klik cluster `pethouse`
+2. Klik **Connect**
+3. Catat:
 
-### 2.2 Buat project
-
-1. Di dashboard, klik **Create Project** (atau **+ New Project**)
-2. **Region**: pilih **Singapore** atau yang terdekat dengan Indonesia
-3. **Project name**: `pethouse`
-4. Klik **Create**
-
-Sekarang kamu punya project kosong. Kita akan isi dengan 3 service.
-
----
-
-# LANGKAH 3 — Tambah MySQL & Import Data
-
-### 3.1 Tambah service MySQL
-
-1. Di dalam project `pethouse`, klik **Deploy New Service** (atau **Add Service**)
-2. Pilih **Databases** → **MySQL**
-3. Tunggu ± 1–2 menit sampai status **Running**
-
-### 3.2 Catat kredensial MySQL
-
-1. Klik service **MySQL** yang baru dibuat
-2. Buka tab **Variables** (atau **Connection**)
-3. Kamu akan lihat variabel seperti:
-
-| Variabel | Contoh nilai |
+| Yang dicatat | Contoh |
 |---|---|
-| `MYSQL_HOST` | `mysql.zeabur.internal` |
-| `MYSQL_PORT` | `3306` |
-| `MYSQL_USERNAME` | `root` |
-| `MYSQL_PASSWORD` | `aBcD1234xyz...` |
-| `MYSQL_DATABASE` | `zeabur` |
+| **Host** | `gateway01.ap-southeast-1.prod.aws.tidbcloud.com` |
+| **Port** | `4000` |
+| **User** | `3NhY3PjZ4DewwUT.root` |
+| **Password** | *(reset dulu kalau lupa)* |
 
-> **Nama variabel mengikuti nama service.** Kalau service-nya kamu beri nama `mysql`, variabelnya `MYSQL_*`. Kalau nanti kamu rename jadi `db`, variabelnya jadi `DB_*`.
+> ⚠️ Kalau lupa password: di halaman **Connect** klik **Reset Password**. Simpan password baru.
 
-### 3.3 Aktifkan akses publik MySQL (untuk import data)
-
-Supaya bisa import file SQL dari laptop, MySQL perlu bisa diakses dari luar:
-
-1. Masih di service **MySQL** → buka tab **Networking** (atau **Domains**)
-2. Cari bagian **Public Networking** / **Ports**
-3. Klik **Generate Domain** atau **Expose Port** untuk port **3306 (TCP)**
-4. Zeabur akan memberi:
-   - **Host**: sesuatu seperti `mysql.zeabur.app` atau `xxx.zeabur.app`
-   - **Port**: angka acak seperti `31234`
-
-> ⚠️ Catat **host + port publik** ini. Port-nya **bukan 3306** — Zeabur memberi port acak untuk keamanan.
-> Setelah import selesai, kamu **boleh** mematikan akses publik ini (lebih aman), karena backend mengakses MySQL lewat jaringan internal.
-
-### 3.4 Buat database `pethouse_db`
-
-Buka PowerShell di folder project, lalu jalankan (ganti nilai `<...>`):
+### 2.2 Cek apakah data sudah ada
 
 ```powershell
-mysql -h <PUBLIC_HOST> -P <PUBLIC_PORT> -u root -p --execute="CREATE DATABASE IF NOT EXISTS pethouse_db;"
+mysql -h gateway01.ap-southeast-1.prod.aws.tidbcloud.com -P 4000 -u "3NhY3PjZ4DewwUT.root" --ssl-mode=REQUIRED -p --execute="SELECT COUNT(*) AS tabel FROM information_schema.tables WHERE table_schema='pethouse_db'; SELECT COUNT(*) AS users FROM pethouse_db.users;"
 ```
 
-Contoh nyata:
+- Kalau muncul **`tabel = 23`** → data sudah lengkap, **lompat ke Langkah 3** ✅
+- Kalau error `Unknown database` atau `tabel = 0` → lanjut ke 2.3
 
-```powershell
-mysql -h mysql.zeabur.app -P 31234 -u root -p --execute="CREATE DATABASE IF NOT EXISTS pethouse_db;"
-```
-
-Ketik password MySQL (dari `MYSQL_PASSWORD`) saat diminta → Enter.
-Tidak ada output apa-apa = **sukses** ✅
-
-> **Penting:** password **tidak** ikut diketik di command — biarkan `-p` yang meminta. Ini supaya password tidak tersimpan di riwayat PowerShell.
-
-### 3.5 Import struktur + data
+### 2.3 Import dump (kalau data belum ada)
 
 ```powershell
 cd "C:\Users\aryap\Downloads\pethouse_updated\pethouse_updated"
-mysql -h <PUBLIC_HOST> -P <PUBLIC_PORT> -u root -p pethouse_db --execute="source pethouse_local_dump.sql"
-```
 
-Contoh nyata:
+mysql -h gateway01.ap-southeast-1.prod.aws.tidbcloud.com -P 4000 -u "3NhY3PjZ4DewwUT.root" --ssl-mode=REQUIRED -p --execute="CREATE DATABASE IF NOT EXISTS pethouse_db;"
 
-```powershell
-mysql -h mysql.zeabur.app -P 31234 -u root -p pethouse_db --execute="source pethouse_local_dump.sql"
+mysql -h gateway01.ap-southeast-1.prod.aws.tidbcloud.com -P 4000 -u "3NhY3PjZ4DewwUT.root" --ssl-mode=REQUIRED -p pethouse_db --execute="source pethouse_local_dump.sql"
 ```
 
 Tunggu ± 10–60 detik. Tidak ada error = **berhasil**.
 
-> **Kenapa pakai `--execute="source ..."` dan bukan `< file.sql`?**
-> PowerShell tidak mendukung operator `<`. Perintah `source` dibaca oleh `mysql` sendiri, jadi aman dan tidak perlu `cmd /c`.
-
-### 3.6 Verifikasi
-
-```powershell
-mysql -h <PUBLIC_HOST> -P <PUBLIC_PORT> -u root -p pethouse_db --execute="SELECT COUNT(*) AS tabel FROM information_schema.tables WHERE table_schema='pethouse_db'; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS produk FROM products;"
-```
-
-Target hasil:
-- `tabel` = **23**
-- `users` = **6** (5 akun demo + 1 akun uji)
-- `produk` = sesuai data lokalmu
-
-> Kalau error `Unknown collation 'utf8mb4_0900_ai_ci'`: MySQL Zeabur versinya 8.0, jadi seharusnya aman. Kalau tetap muncul, kabari aku — aku buatkan versi dump dengan collation `utf8mb4_general_ci`.
+> **Catatan:** file `pethouse_local_dump.sql` sudah dibersihkan dari error `mysqldump: Couldn't execute` yang dulu muncul. Sudah diverifikasi 23 tabel, 21 insert, 0 error.
 
 ---
 
-# LANGKAH 4 — Deploy Backend
+# LANGKAH 3 — Deploy Backend ke Vercel
 
-### 4.1 Tambah service backend
+### 3.1 Daftar Vercel
 
-1. Di project `pethouse`, klik **Deploy New Service**
-2. Pilih **GitHub**
-3. Kalau muncul **Configure GitHub** → klik, lalu izinkan Zeabur mengakses repo `pethouse`
-4. Cari dan pilih repo **`pethouse`** → klik **Import** / **Deploy**
+1. Buka **https://vercel.com**
+2. Klik **Sign Up**
+3. Pilih **Continue with GitHub** → **Authorize**
 
-Zeabur akan mulai menganalisis repo. **Tunggu sebentar, jangan klik apa pun dulu** — kita perlu set Root Directory karena repo ini berisi 2 aplikasi (monorepo).
+> Vercel **tidak meminta kartu kredit** untuk plan Hobby.
 
-### 4.2 Set Root Directory ke `backend`
+### 3.2 Import project backend
 
-1. Klik service yang baru dibuat → rename jadi **`pethouse-api`** (klik nama service, atau menu ⋯ → Rename)
-2. Buka tab **Settings**
-3. Scroll ke **Root Directory** → isi: `backend`
-4. Klik **Save**
+1. Klik **Add New...** → **Project**
+2. Cari repo **`pethouse`** → klik **Import**
 
-Deploy akan otomatis jalan ulang. Tunggu sampai status **Running**.
+### 3.3 Konfigurasi PENTING
 
-### 4.3 Isi Environment Variables
+Karena repo ini berisi 2 aplikasi (frontend + backend), kamu **wajib** set Root Directory:
 
-1. Buka tab **Variables** pada service `pethouse-api`
-2. Klik **Edit as Raw** (supaya bisa paste sekaligus)
-3. Paste isi berikut — **ganti bagian yang ditandai**:
-
-```env
-PORT=4000
-DB_HOST=${MYSQL_HOST}
-DB_PORT=${MYSQL_PORT}
-DB_USER=${MYSQL_USERNAME}
-DB_PASSWORD=${MYSQL_PASSWORD}
-DB_NAME=pethouse_db
-DB_SSL=false
-JWT_SECRET=GANTI-DENGAN-TEKS-ACAK-PANJANG-DISINI
-JWT_EXPIRES_IN=7d
-FRONTEND_ORIGIN=http://localhost:5173
-```
-
-4. Klik **Save**
-
-**Penjelasan tiap baris:**
-
-| Variabel | Kenapa |
+| Field | Isi |
 |---|---|
-| `DB_HOST=${MYSQL_HOST}` | Zeabur otomatis mengisi dengan host MySQL internal. **Jangan pakai host publik** — lebih lambat dan kurang aman |
-| `DB_SSL=false` | Koneksi internal Zeabur sudah aman, tidak perlu TLS |
-| `JWT_SECRET` | **WAJIB diganti.** Ketik teks acak, mis. `pethouse-prod-8f3k2j9x7q1m5n3p` |
-| `FRONTEND_ORIGIN` | Sementara `localhost` dulu. Nanti diperbarui di **Langkah 6** setelah frontend punya domain |
+| **Project Name** | `pethouse-api` |
+| **Framework Preset** | `Other` (biarkan apa adanya) |
+| **Root Directory** | Klik **Edit** → pilih **`backend`** |
+| **Build Command** | *(kosongkan)* |
+| **Output Directory** | *(kosongkan)* |
+| **Install Command** | *(biarkan default)* |
 
-> **Kalau nama service MySQL-mu bukan `mysql`**, sesuaikan. Contoh: service-nya bernama `db` → tulis `${DB_HOST}`, `${DB_PORT}`, `${DB_USERNAME}`, `${DB_PASSWORD}`.
->
-> **Cara cek:** di tab Variables service backend, kamu bisa melihat variabel yang tersedia dari service lain. Kalau `MYSQL_HOST` tidak ada di daftar, berarti nama service MySQL-mu berbeda.
+> **Kenapa Build Command dikosongkan?** Vercel mendeteksi Express otomatis. Kalau diisi, bisa bentrok.
 
-### 4.4 Buat domain publik untuk backend
+### 3.4 Isi Environment Variables
 
-1. Buka tab **Networking** (atau **Domains**)
-2. Klik **Generate Domain**
-3. Ketik nama yang kamu mau, mis. `pethouse-api` → hasilnya `pethouse-api.zeabur.app`
-4. Klik **Generate** / **Save**
+Buka **Environment Variables**, tambahkan satu per satu:
 
-**Catat URL backend ini.** Nanti dipakai di Langkah 5.
+| Key | Value |
+|---|---|
+| `DB_HOST` | *(host TiDB dari Langkah 2.1)* |
+| `DB_PORT` | `4000` |
+| `DB_USER` | *(user TiDB dari Langkah 2.1)* |
+| `DB_PASSWORD` | *(password TiDB)* |
+| `DB_NAME` | `pethouse_db` |
+| `DB_SSL` | `true` |
+| `DB_CONNECTION_LIMIT` | `3` |
+| `JWT_SECRET` | *(teks acak panjang, mis. `pethouse-prod-8f3k2j9x7q1m5n3p`)* |
+| `JWT_EXPIRES_IN` | `7d` |
+| `FRONTEND_ORIGIN` | `http://localhost:5173` *(nanti diperbarui di Langkah 5)* |
 
-### 4.5 Tes backend
+> **`DB_SSL=true` wajib** untuk TiDB Cloud.
+> **`DB_CONNECTION_LIMIT=3`** — serverless membuat banyak instance; limit besar akan menghabiskan kuota koneksi database.
 
-Buka di browser:
+Klik **Deploy**. Tunggu ± 2–3 menit.
+
+### 3.5 Tes backend
+
+Setelah selesai, kamu dapat URL seperti `https://pethouse-api.vercel.app`.
+
+Buka:
 
 ```
-https://pethouse-api.zeabur.app/api/health
+https://pethouse-api.vercel.app/api/health
 ```
 
 Harus muncul:
@@ -285,171 +203,131 @@ Harus muncul:
 { "status": "ok", "database": "connected", "time": "..." }
 ```
 
-Coba juga root-nya: `https://pethouse-api.zeabur.app/` → harus muncul `{"name":"PetHouse API","status":"running",...}`
+> **Kalau `{"status":"degraded","database":"unavailable"}`:**
+> 1. Buka tab **Logs** di Vercel, lihat pesan error
+> 2. Kemungkinan `DB_SSL` belum `true`, atau password TiDB salah
+> 3. Setelah perbaiki env var → **Redeploy** (Deployments → ⋯ → Redeploy)
 
-> **Kalau muncul `{"status":"degraded","database":"unavailable"}`:**
-> 1. Buka tab **Logs** di service backend, lihat pesan error-nya
-> 2. Kemungkinan besar nama variabel MySQL salah (`MYSQL_HOST` vs `DB_HOST`)
-> 3. Cek juga `DB_NAME=pethouse_db` sudah benar (bukan `zeabur`)
-> 4. Setelah perbaiki variabel, klik **Redeploy**
+> **Kalau 404:** Root Directory belum di-set ke `backend`. Ulangi Langkah 3.3.
 
----
-
-# LANGKAH 5 — Deploy Frontend
-
-### 5.1 Tambah service frontend
-
-1. Di project `pethouse`, klik **Deploy New Service**
-2. Pilih **GitHub** → pilih repo **`pethouse`** lagi → **Import**
-3. Rename service jadi **`pethouse-web`**
-4. Buka tab **Settings** → **Root Directory** → isi `pethouse` → **Save**
-
-### 5.2 Isi Environment Variables
-
-1. Tab **Variables** → **Edit as Raw**
-2. Paste (ganti dengan URL backend kamu dari Langkah 4.4):
-
-```env
-VITE_API_BASE_URL=https://pethouse-api.zeabur.app/api
-```
-
-3. Klik **Save**
-
-> ⚠️ **Jangan lupa `/api` di belakangnya.** Salah satu error paling umum adalah lupa menambahkan `/api`.
->
-> ⚠️ Variabel `VITE_*` ditanam saat **build**, bukan saat runtime. Kalau kamu ubah nilainya, **wajib redeploy** service frontend.
-
-### 5.3 Buat domain publik untuk frontend
-
-1. Tab **Networking** / **Domains**
-2. Klik **Generate Domain**
-3. Ketik `pethouse` → hasilnya `pethouse.zeabur.app`
-4. Simpan
-
-**Catat URL frontend ini.** Ini link yang nanti kamu bagikan ke teman-temanmu.
-
-### 5.4 Tes
-
-Buka `https://pethouse.zeabur.app` — halaman beranda PetHouse harus muncul.
-
-> **Kalau halaman blank/putih:** buka DevTools (F12) → tab **Console**. Kalau ada error CORS, itu normal sekarang — kita perbaiki di Langkah 6.
+**Catat URL backend ini.**
 
 ---
 
-# LANGKAH 6 — Sambungkan Semuanya
+# LANGKAH 4 — Deploy Frontend ke Vercel
 
-### 6.1 Update CORS di backend
+### 4.1 Import project frontend
+
+1. Klik **Add New...** → **Project**
+2. Pilih repo **`pethouse`** lagi → **Import**
+
+> Ya, repo yang sama dipakai 2 kali. Ini normal untuk monorepo.
+
+### 4.2 Konfigurasi
+
+| Field | Isi |
+|---|---|
+| **Project Name** | `pethouse` |
+| **Framework Preset** | `Vite` (biasanya otomatis terdeteksi) |
+| **Root Directory** | Klik **Edit** → pilih **`pethouse`** |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
+
+### 4.3 Environment Variables
+
+| Key | Value |
+|---|---|
+| `VITE_API_BASE_URL` | `https://pethouse-api.vercel.app/api` |
+
+> ⚠️ **Jangan lupa `/api`.** Ganti dengan URL backend kamu dari Langkah 3.5.
+
+Klik **Deploy**. Tunggu ± 2 menit.
+
+### 4.4 Catat URL frontend
+
+Kamu dapat URL seperti `https://pethouse-abc123.vercel.app`.
+
+---
+
+# LANGKAH 5 — Sambungkan Semuanya
+
+### 5.1 Update CORS di backend
 
 Backend belum mengizinkan domain frontend. Perbaiki:
 
-1. Buka service **`pethouse-api`** → tab **Variables**
-2. Edit `FRONTEND_ORIGIN` menjadi:
+1. Buka dashboard Vercel → project **`pethouse-api`**
+2. Tab **Settings** → **Environment Variables**
+3. Edit `FRONTEND_ORIGIN` menjadi:
 
 ```
-https://pethouse.zeabur.app,http://localhost:5173
+https://pethouse-abc123.vercel.app,http://localhost:5173
 ```
 
-> Ganti dengan URL frontend kamu yang sebenarnya. `localhost:5173` tetap disimpan agar development lokal masih jalan.
+> Ganti dengan URL frontend kamu yang sebenarnya. `localhost:5173` tetap disimpan agar dev lokal jalan.
 
-3. Klik **Save** → Zeabur otomatis redeploy (± 2 menit)
+4. **Save** → lalu **Redeploy**: tab **Deployments** → klik ⋯ pada deployment terakhir → **Redeploy**
 
 **Aturan penulisan (sering jadi penyebab error):**
-- ✅ Protokol lengkap: `https://pethouse.zeabur.app`
-- ❌ Jangan ada garis miring di akhir: `https://pethouse.zeabur.app/`
+- ✅ Protokol lengkap: `https://pethouse-abc123.vercel.app`
+- ❌ Jangan ada `/` di akhir
 - ❌ Jangan ada spasi di awal/akhir
-- ✅ Boleh lebih dari satu, pisahkan dengan koma **tanpa spasi**
+- ✅ Lebih dari satu: pisahkan koma **tanpa spasi**
 
-### 6.2 Pasang anti-tidur (UptimeRobot)
+### 5.2 Tes lengkap
 
-Zeabur free plan mematikan service yang menganggur. Supaya demo tidak lambat:
+Buka URL frontend dan cek:
 
-1. Buka **https://uptimerobot.com** → daftar gratis (tidak butuh kartu)
-2. Klik **Add New Monitor**
-3. **Monitor Type**: `HTTP(s)`
-4. **Friendly Name**: `PetHouse API`
-5. **URL**: `https://pethouse-api.zeabur.app/api/health`
-6. **Monitoring Interval**: `5 minutes`
-7. Klik **Create Monitor**
+- [ ] Halaman beranda tampil
+- [ ] **Login** dengan `anisa.putri@email.com` / `password123`
+- [ ] **Profil** → data anabul muncul
+- [ ] **Ubah profil** → tersimpan
+- [ ] Tambah anabul → muncul
+- [ ] Hapus anabul → hilang
+- [ ] **Klinik** → pilih tanggal → slot muncul
+- [ ] **Reservasi** → kode booking + QR tampil
+- [ ] **Notifikasi** → hanya notifikasi akun ini
+- [ ] **Daftar akun baru** → hanya 1 notifikasi sambutan
+- [ ] Refresh di `/profil` → **tidak 404**
+- [ ] **Pet Shop** → produk muncul
 
-> Lakukan hal yang sama untuk frontend (`https://pethouse.zeabur.app`) supaya keduanya tidak tidur.
-
-### 6.3 Tes lengkap
-
-Buka `https://pethouse.zeabur.app` dan cek satu per satu:
-
-- [ ] Halaman beranda tampil (gambar & teks muncul)
-- [ ] Klik **Login** → masuk dengan `anisa.putri@email.com` / `password123`
-- [ ] Buka **Profil** → data anabul muncul
-- [ ] Coba **Ubah profil** → simpan → data berubah
-- [ ] Tambah anabul baru → muncul di daftar
-- [ ] Hapus anabul tersebut → hilang dari daftar
-- [ ] Buka **Klinik** → pilih tanggal → slot jam muncul
-- [ ] Lakukan **reservasi** → kode booking keluar + QR pembayaran tampil
-- [ ] Buka **Notifikasi** → hanya notifikasi akun ini
-- [ ] **Daftar akun baru** → notifikasi bersih (hanya 1 pesan sambutan)
-- [ ] Refresh halaman saat di `/profil` → **tidak 404** (routing tetap jalan)
-- [ ] Buka **Pet Shop** → produk muncul dari database
-
-Kalau semua ✅ — **selesai!** Bagikan `https://pethouse.zeabur.app` ke teman-temanmu.
+Kalau semua ✅ — **selesai!**
 
 ---
 
 # 🔧 Troubleshooting
 
-### Halaman blank / putih
+### Backend 404 saat dibuka
 
-1. Tekan **F12** → tab **Console** → baca error
-2. Kalau `blocked by CORS policy` → ulangi **Langkah 6.1**
-3. Kalau `Failed to fetch` → `VITE_API_BASE_URL` salah, atau backend mati. Tes `/api/health` di browser
-4. Kalau error `404` pada file `/assets/index-xxxx.js` → deploy frontend belum selesai. Tunggu & refresh
-5. Setelah mengubah `VITE_API_BASE_URL` → **wajib Redeploy** frontend
-
-### Login gagal terus (padahal password benar)
-
-- Buka `/api/health` — kalau `degraded`, database tidak terhubung
-- Cek variabel `DB_HOST` dkk. merujuk ke nama service MySQL yang benar
-- Cek `DB_NAME=pethouse_db` (bukan `zeabur`)
+Root Directory belum `backend`. Settings → Root Directory → `backend` → Redeploy.
 
 ### `{"status":"degraded","database":"unavailable"}`
 
-Buka **Logs** service backend. Penyebab umum:
-- `DB_HOST` merujuk nama service yang salah
-- MySQL belum status **Running**
-- Password MySQL berubah (kalau kamu reset) → update `DB_PASSWORD`
+- `DB_SSL` harus `true`
+- `DB_PORT` harus `4000` (bukan 3306)
+- Password TiDB benar
+- Cek tab **Logs** untuk pesan detail
 
-### 404 saat refresh halaman (mis. buka `/profil` langsung)
+### Error CORS di browser
 
-Project ini sudah dilengkapi `pethouse/server.js` yang mengembalikan `index.html` untuk semua route React Router. Kalau masih 404:
-- Pastikan `pethouse/server.js` ikut ter-push ke GitHub
-- Pastikan `package.json` frontend punya `"start": "node server.js"`
-- Pastikan Root Directory service frontend = `pethouse`
+`FRONTEND_ORIGIN` belum memuat URL frontend. Ulangi **Langkah 5.1**, lalu **Redeploy**.
 
-### Deploy gagal: "no start command found" / build error
+### Frontend blank / putih
 
-- Backend: pastikan **Root Directory** = `backend`
-- Frontend: pastikan **Root Directory** = `pethouse`
-- Buka tab **Logs**, cari baris error paling atas
+1. F12 → Console → baca error
+2. Pastikan `VITE_API_BASE_URL` = URL backend + `/api`
+3. Setelah ubah env var → **wajib Redeploy**
 
-### Frontend build gagal `tsc: not found`
+### Halaman 404 saat refresh
 
-`tsc` ada di `devDependencies`. Kalau Zeabur menjalankan `npm install --production`, TypeScript tidak terpasang. Solusi: pastikan tidak ada env var `NODE_ENV=production` di service frontend.
+Pastikan `pethouse/vercel.json` ter-push ke GitHub.
 
-### Import SQL error `Unknown collation`
+### `Too many connections` di database
 
-Kabari aku — aku buatkan versi dump dengan `utf8mb4_general_ci`.
+Turunkan `DB_CONNECTION_LIMIT` menjadi `2`, lalu Redeploy.
 
-### Import SQL error `Access denied`
+### Login lambat / timeout pertama kali
 
-- Pastikan pakai `-u root` dan password `MYSQL_PASSWORD` (bukan password MySQL lokal!)
-- Pastikan host/port yang dipakai adalah **yang publik** (dari Langkah 3.3)
-
-### Service tiba-tiba tidur saat demo
-
-UptimeRobot belum aktif, atau interval-nya terlalu lama. Set ke **5 minutes** dan pastikan status monitor **Up**.
-
-### Mau lihat log real-time
-
-Service → tab **Logs**. Ini sumber informasi paling berguna saat ada masalah.
+TiDB Cloud free plan bisa "bangun" saat pertama diakses. Tunggu beberapa detik, refresh.
 
 ---
 
@@ -457,16 +335,15 @@ Service → tab **Logs**. Ini sumber informasi paling berguna saat ada masalah.
 
 | Layanan | URL |
 |---|---|
-| **Website (bagikan ini ke teman)** | `https://pethouse.zeabur.app` |
-| **API backend** | `https://pethouse-api.zeabur.app/api` |
-| **Health check** | `https://pethouse-api.zeabur.app/api/health` |
-| **Dashboard Zeabur** | `https://zeabur.com/projects` |
+| **Website (bagikan ini)** | `https://pethouse-abc123.vercel.app` |
+| **API backend** | `https://pethouse-api.vercel.app/api` |
+| **Health check** | `https://pethouse-api.vercel.app/api/health` |
+| **Dashboard Vercel** | `https://vercel.com/dashboard` |
+| **Dashboard TiDB** | `https://tidbcloud.com` |
 
 ---
 
 # 🔄 Cara Update Setelah Ada Perubahan Kode
-
-Setiap kali kamu ubah kode:
 
 ```powershell
 cd "C:\Users\aryap\Downloads\pethouse_updated\pethouse_updated"
@@ -475,18 +352,62 @@ git commit -m "Update fitur XYZ"
 git push
 ```
 
-Zeabur akan **otomatis** build & deploy ulang service yang berubah. Tunggu 2–3 menit, refresh browser.
+Vercel otomatis build & deploy ulang. Tunggu 2–3 menit, refresh browser.
 
-> Zeabur mendeteksi perubahan per-folder. Kalau kamu ubah `backend/`, hanya backend yang redeploy. Kalau ubah `pethouse/`, hanya frontend.
+---
+
+# 📌 Catatan Teknis: Kenapa Backend Bisa Jalan di Vercel
+
+Bagian ini untuk laporan/penjelasan kalau ditanya dosen.
+
+### 1. Express didukung native
+
+Vercel mendeteksi `backend/src/server.js` yang mengekspor:
+
+```js
+export default app;
+```
+
+Tidak perlu mengubah route, middleware, atau handler apa pun. Seluruh app Express dibungkus menjadi satu Vercel Function.
+
+### 2. `app.listen` dilewati
+
+```js
+const IS_SERVERLESS = Boolean(process.env.VERCEL) || ...;
+
+if (!IS_SERVERLESS) {
+  app.listen(PORT, ...);
+}
+```
+
+Di serverless tidak ada port yang dibuka — Vercel yang memanggil function. Saat lokal, `app.listen` tetap jalan seperti biasa, jadi `npm run dev` tidak berubah.
+
+### 3. `setInterval` dinonaktifkan
+
+Job `sweepOverdueDeposits` (membersihkan deposit kedaluwarsa) memakai `setInterval`, yang **tidak bekerja di serverless** karena tidak ada proses yang hidup terus. Job ini dilewati saat `VERCEL=1`.
+
+**Dampak:** booking dengan deposit belum dibayar tidak otomatis dibatalkan. Untuk demo ini **tidak masalah** — fitur inti tetap jalan. Kalau butuh, ganti dengan Vercel Cron Jobs.
+
+### 4. Connection pool diperkecil
+
+```js
+const connectionLimit = Number(process.env.DB_CONNECTION_LIMIT || (isServerless ? 3 : 10));
+```
+
+Serverless membuat banyak instance function. Limit 10 per instance akan cepat menghabiskan kuota koneksi MySQL. Di Vercel dipakai 3.
+
+### 5. CORS tetap env-driven
+
+`FRONTEND_ORIGIN` menerima daftar origin dipisah koma, jadi satu backend bisa melayani domain Vercel dan `localhost` sekaligus.
 
 ---
 
 # 📌 Catatan Keamanan
 
-Ini proyek **demo/tugas**, jadi ada beberapa hal yang disederhanakan:
+Ini proyek **demo/tugas**:
 
-- Password user disimpan **plain-text** (sesuai permintaan awal). Untuk produksi nyata wajib di-hash (`bcrypt`).
-- `DB_PASSWORD` dan `JWT_SECRET` ada di Variables Zeabur (aman, tidak di kode, tidak di GitHub).
-- File `.env` **tidak** ter-commit ke GitHub.
-- Setelah import SQL selesai, **matikan akses publik MySQL** (Langkah 3.3) — backend tetap bisa akses lewat jaringan internal.
-- Database online berisi data uji coba, jangan pakai data pribadi asli.
+- Password user disimpan **plain-text** (sesuai permintaan awal). Untuk produksi wajib di-hash (`bcrypt`).
+- `DB_PASSWORD` dan `JWT_SECRET` ada di Environment Variables Vercel (tidak di kode, tidak di GitHub).
+- File `.env` **tidak** ter-commit.
+- Database online berisi data uji coba — jangan pakai data pribadi asli.
+- Password TiDB yang pernah terekspos di chat **sebaiknya direset**.
