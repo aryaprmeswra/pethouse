@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/utils/classNames";
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto max-w-7xl px-margin", className)}>{children}</div>;
+  return <div className={cn("mx-auto max-w-7xl px-margin-mobile md:px-margin", className)}>{children}</div>;
 }
 
 type SectionTone = "surface" | "low" | "background";

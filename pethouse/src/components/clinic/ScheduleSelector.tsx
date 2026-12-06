@@ -43,7 +43,7 @@ export function ScheduleSelector({
       <div className="mb-space-lg grid grid-cols-1 gap-space-lg md:grid-cols-2">
         <div>
           <span className={cn(SECTION_LABEL, "mb-2")}>Pilih Tanggal Kedatangan</span>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {dateOptions.map((option) => {
               const isSelected = option.id === dateId;
               const mutedText = isSelected ? "opacity-80" : "text-on-surface-variant";
@@ -69,7 +69,7 @@ export function ScheduleSelector({
         {isBoarding && onCheckoutDateChange && (
           <div>
             <span className={cn(SECTION_LABEL, "mb-2")}>Pilih Tanggal Pulang</span>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {dateOptions.map((option) => (
                 <ChoiceChip key={option.id} selected={option.id === checkoutDateId} onSelect={() => onCheckoutDateChange(option.id)} className="rounded-xl p-3">
                   <span className="block text-label-sm uppercase">{option.weekday}</span>

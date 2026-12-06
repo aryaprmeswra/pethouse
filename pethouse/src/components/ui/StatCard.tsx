@@ -24,7 +24,7 @@ export function StatCard({ value, label, caption, tone = "primary", size = "lg" 
 
   return (
     <div className="rounded-2xl bg-surface-container-lowest p-space-md text-center shadow-sm">
-      <p className={cn("mb-1 text-display-lg", toneClass)}>{value}</p>
+      <p className={cn("mb-1 text-headline-lg-mobile sm:text-display-lg", toneClass)}>{value}</p>
       <p className="text-body-bold text-on-surface">{label}</p>
       {caption && <p className="text-label-sm text-outline">{caption}</p>}
     </div>

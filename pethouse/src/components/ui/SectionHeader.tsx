@@ -48,7 +48,7 @@ export function SectionHeader({
     return (
       <div className={cn("mx-auto mb-space-xl max-w-2xl text-center", className)}>
         {eyebrowElement}
-        <h2 className="mb-2 text-headline-lg text-on-surface">{title}</h2>
+        <h2 className="mb-2 text-headline-lg-mobile text-on-surface md:text-headline-lg">{title}</h2>
         {description && <p className="text-body-md text-on-surface-variant">{description}</p>}
       </div>
     );
@@ -63,7 +63,7 @@ export function SectionHeader({
     >
       <div>
         {eyebrowElement}
-        <h2 className="text-headline-lg text-on-surface">{title}</h2>
+        <h2 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">{title}</h2>
       </div>
       {aside ??
         (description && (

@@ -62,7 +62,7 @@ export function PetShopPage() {
             <Badge tone="secondaryContainer" icon="local_shipping" className="px-3">
               Gratis Ongkir Instant kurir se-Jabodetabek Min. Belanja Rp 150rb
             </Badge>
-            <h1 className="text-display-lg tracking-tight text-on-surface">
+            <h1 className="text-display-lg-mobile tracking-tight text-on-surface sm:text-display-lg">
               Pilihan Nutrisi Medis & Perlengkapan Hewan Terpercaya
             </h1>
             <p className="text-body-lg text-on-surface-variant">

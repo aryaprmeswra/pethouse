@@ -20,22 +20,27 @@ export function ProfileHeader({ profile, stats, onLogout }: ProfileHeaderProps) 
             name={profile.fullName}
             size="lg"
             fallbackIcon
-            className="h-20 w-20 ring-4 ring-primary/20"
+            className="h-16 w-16 shrink-0 ring-4 ring-primary/20 sm:h-20 sm:w-20"
           />
-          <div>
+          {/* min-w-0 wajib: tanpa ini anak flex tidak bisa menyusut dan teks panjang
+              (email) akan mendorong keluar dari Card. */}
+          <div className="min-w-0 flex-1">
             <Badge tone="secondaryContainer" icon="workspace_premium" className="mb-1 px-3">
               {profile.membershipLabel}
             </Badge>
-            <h1 className="text-headline-lg-mobile text-on-surface md:text-headline-lg">{profile.fullName}</h1>
+            <h1 className="truncate text-headline-lg-mobile text-on-surface md:text-headline-lg">{profile.fullName}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-space-md gap-y-1 text-body-md text-on-surface-variant">
-              <span className="flex items-center gap-1">
-                <Icon name="mail" className="text-sm text-primary" /> {profile.email}
+              <span className="flex min-w-0 items-center gap-1">
+                <Icon name="mail" className="shrink-0 text-sm text-primary" />
+                <span className="break-all">{profile.email}</span>
               </span>
               <span className="flex items-center gap-1">
-                <Icon name="call" className="text-sm text-secondary" /> {profile.phone}
+                <Icon name="call" className="shrink-0 text-sm text-secondary" />
+                <span className="whitespace-nowrap">{profile.phone}</span>
               </span>
               <span className="flex items-center gap-1">
-                <Icon name="calendar_month" className="text-sm text-outline" /> Member sejak {profile.memberSince}
+                <Icon name="calendar_month" className="shrink-0 text-sm text-outline" />
+                <span className="whitespace-nowrap">Member sejak {profile.memberSince}</span>
               </span>
             </div>
           </div>

@@ -32,7 +32,11 @@ export function LoginPage() {
         await register(name, email, password, phone || undefined);
         showToast("Registrasi berhasil! Selamat datang di PetHouse.");
       }
-      navigate(ROUTES.account);
+      // Kalau user tiba di sini lewat ProtectedRoute (mis. menekan "Buat Janji Klinik"
+      // saat belum login), kembalikan ke halaman yang ia tuju semula. Tanpa redirect,
+      // user selalu dilempar ke /akun.
+      const redirect = searchParams.get("redirect");
+      navigate(redirect ? decodeURIComponent(redirect) : ROUTES.account);
     } catch (error: any) {
       showToast(error.message || "Terjadi kesalahan");
     } finally {

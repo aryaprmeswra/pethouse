@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { StarRating } from "@/components/ui/StarRating";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { IMAGES } from "@/constants/images";
+import { ROUTES } from "@/constants/routes";
 import { HERO_TRUST_HIGHLIGHTS } from "@/data/home";
 import { cn } from "@/utils/classNames";
 
@@ -22,7 +23,7 @@ export function HeroSection() {
               <StatusDot animation="ping" />
               Klinik & RS Hewan Terakreditasi PDHI
             </Badge>
-            <h1 className="mb-space-md text-display-lg leading-[1.15] tracking-tight text-on-surface">
+            <h1 className="mb-space-md text-display-lg-mobile leading-[1.15] tracking-tight text-on-surface sm:text-display-lg">
               Semua Kebutuhan, Kesehatan & Kebahagiaan Anabul Anda dalam{" "}
               <span className="text-primary">Satu Tempat</span>.
             </h1>
@@ -35,10 +36,10 @@ export function HeroSection() {
               <strong className="text-body-bold text-on-surface">Breeding Bersertifikat Resmi</strong>.
             </p>
             <div className="mb-space-xl flex flex-wrap items-center gap-space-md">
-              <ButtonLink href="#booking-section" icon="calendar_month" className="hover:-translate-y-0.5">
+              <ButtonLink to={ROUTES.clinic} icon="calendar_month" className="hover:-translate-y-0.5">
                 Buat Janji Klinik
               </ButtonLink>
-              <ButtonLink href="#pet-shop-section" variant="outlineLight" icon="storefront">
+              <ButtonLink to={ROUTES.petShop} variant="outlineLight" icon="storefront">
                 Belanja Kebutuhan Hewan
               </ButtonLink>
             </div>

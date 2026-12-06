@@ -42,7 +42,7 @@ export default function App() {
                 <Route path={ROUTES.home} element={<HomePage />} />
                 <Route path={ROUTES.petShop} element={<PetShopPage />} />
                 <Route path={`${ROUTES.petShop}/:productId`} element={<ProductDetailPage />} />
-                <Route path={ROUTES.clinic} element={<ClinicPage />} />
+                <Route path={ROUTES.clinic} element={<ProtectedRoute><ClinicPage /></ProtectedRoute>} />
                 <Route path={ROUTES.doctors} element={<DoctorsPage />} />
                 <Route path={ROUTES.education} element={<EducationPage />} />
                 <Route path={ROUTES.contact} element={<ContactPage />} />

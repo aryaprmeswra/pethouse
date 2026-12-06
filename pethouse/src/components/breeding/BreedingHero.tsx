@@ -12,7 +12,7 @@ export function BreedingHero() {
           <Badge tone="secondaryContainer" icon="verified_user" className="px-3 py-1.5 uppercase tracking-wider shadow-sm">
             Standar Etis IKK & ICA Terverifikasi
           </Badge>
-          <h1 className="text-display-lg leading-tight tracking-tight text-on-surface">
+          <h1 className="text-display-lg-mobile leading-tight tracking-tight text-on-surface sm:text-display-lg">
             Layanan Pembiakan & Bersertifikat <span className="text-primary">Breeding Etis</span>
           </h1>
           <p className="max-w-2xl text-body-lg leading-relaxed text-on-surface-variant">

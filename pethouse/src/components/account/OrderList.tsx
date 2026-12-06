@@ -37,7 +37,7 @@ export function OrderList({ orders }: { orders: readonly OrderRecord[] }) {
           <Card key={order.id} padding="md" interactive>
             <div className="mb-space-sm flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="block font-mono text-body-bold text-primary">{order.code}</span>
+                <span className="block break-all font-mono text-body-bold text-primary">{order.code}</span>
                 <span className="text-label-md text-outline">{order.dateLabel}</span>
               </div>
               <Badge tone={status.tone} className="px-3">

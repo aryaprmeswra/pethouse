@@ -195,7 +195,7 @@ export function ClinicPage() {
           <Badge tone="secondaryContainer" icon="verified_user" className="mb-space-sm px-3 uppercase tracking-wider">
             Layanan Medis & Perawatan Berstandar ISO
           </Badge>
-          <h1 className="text-display-lg tracking-tight text-on-surface">
+          <h1 className="text-display-lg-mobile tracking-tight text-on-surface sm:text-display-lg">
             Reservasi Terpadu <span className="text-primary">PetHouse</span>
           </h1>
           <p className="mt-2 text-body-lg text-on-surface-variant">
