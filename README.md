@@ -19,12 +19,14 @@ Aplikasi web layanan hewan peliharaan: klinik & vaksinasi, grooming & spa, pet h
 ```
 pethouse_updated/
 ├── backend/                    # Express API server
+│   ├── api/
+│   │   └── index.js            # Entry point Vercel Function
 │   ├── src/
 │   │   ├── config/             # Koneksi database
 │   │   ├── middleware/         # Auth, error handler
 │   │   ├── routes/             # 11 modul route (auth, pets, orders, dll)
 │   │   ├── utils/              # Helper (generateId)
-│   │   └── server.js           # Entry point (default export untuk Vercel)
+│   │   └── server.js           # App Express (default export)
 │   ├── .env.example            # Template environment
 │   ├── vercel.json             # Konfigurasi deploy Vercel (backend)
 │   └── package.json

@@ -296,6 +296,25 @@ Kalau semua ✅ — **selesai!**
 
 # 🔧 Troubleshooting
 
+### `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`
+
+**Gejala:** website tampil, tapi login gagal dan produk tidak muncul. Console browser menampilkan error ini.
+
+**Penyebab:** frontend memanggil endpoint yang mengembalikan **HTML** (halaman 404), bukan JSON. Biasanya karena backend tidak melayani `/api/*` dengan benar.
+
+**Cara cek:** buka `https://URL-BACKEND-KAMU.vercel.app/api/health`
+
+| Hasil | Arti | Solusi |
+|---|---|---|
+| `{"status":"ok",...}` | Backend benar | Masalah ada di `VITE_API_BASE_URL` frontend → ulangi Langkah 4.3, lalu **Redeploy frontend** |
+| `Cannot GET /src/server.js` | `vercel.json` salah | Pastikan `backend/vercel.json` mengarah ke `/api/index.js`, dan `backend/api/index.js` ada → Redeploy |
+| `404: NOT_FOUND` | Root Directory salah | Settings → Root Directory → `backend` → Redeploy |
+| HTML halaman Vercel | Function gagal build | Buka tab **Logs**, cari error |
+
+**Penyebab paling umum:** `VITE_API_BASE_URL` lupa `/api`, atau menunjuk ke URL frontend (bukan backend).
+
+---
+
 ### Backend 404 saat dibuka
 
 Root Directory belum `backend`. Settings → Root Directory → `backend` → Redeploy.
